@@ -21,7 +21,11 @@
   <a href="#faq">FAQ</a>
 </p>
 
-<!-- DEMO -->
+<p align="center">
+  <img src="docs/demo.gif" width="260" alt="Demo: the stolen moon gem riddle, rendered with this repo">
+  <br>
+  <sub><i>"The stolen moon gem riddle" (40 s), rendered end to end with this repo: voice, captions, countdown and reveal.</i></sub>
+</p>
 
 ---
 
@@ -259,6 +263,19 @@ $PY $SKILL/scripts/check.py
 
 This writes `qa/report.md` and contact sheets `qa/sheet_*.jpg`. Claude reviews every tile in `qa/tiles.md` and fixes anything marked FAIL or BAD before delivering.
 
+Example report from the moon gem test run in this repo:
+
+| check | result |
+|---|---|
+| 9:16 master | PASS: 1080×1920, 30 fps, 40.2 s, 28 MB |
+| 9:16 loudness | PASS: −12.8 LUFS, true peak −2.4 dBFS |
+| X cut | PASS: 1008×1152, 30 fps, 9.1 MB (cap 10 MB) |
+| X loudness | PASS: −14.7 LUFS, true peak −4.3 dBFS |
+| Length and pace | PASS: 102 words, 152 words a minute |
+| Frame count, flicker, unplanned jumps | PASS |
+
+<p align="center"><img src="docs/qa_sheet_example.jpg" width="80%" alt="Example QA contact sheet"></p>
+
 ---
 
 ## Command reference
@@ -304,6 +321,7 @@ RiddleStudio/
 ├── install.sh                    one-command installer (Linux / macOS)
 ├── .claude/skills/riddle-studio  link so Claude Code loads the skill in this repo
 ├── examples/                     cover images from the three example Shorts
+├── docs/                         demo GIF and an example QA contact sheet
 └── riddle-studio/                the skill itself
     ├── SKILL.md                  the steps and rules Claude follows
     ├── reference/

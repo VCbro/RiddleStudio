@@ -1,6 +1,29 @@
-# 🧩 Riddle Studio
+<h1 align="center">🧩 Riddle Studio</h1>
 
-**A free Claude Code skill that invents a brand-new logic riddle, proves it has exactly one answer, and animates it as a 45–60 second vertical Short.**
+<p align="center">
+  <b>A free Claude Code skill that invents a brand-new logic riddle, proves it has exactly one answer,<br>and animates it as a 45–60 second vertical Short.</b>
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
+  <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-D97757.svg">
+  <img alt="CPU only" src="https://img.shields.io/badge/GPU-not%20needed-lightgrey.svg">
+  <img alt="Output 1080x1920" src="https://img.shields.io/badge/output-1080%C3%971920%20%2B%207%3A8-purple.svg">
+</p>
+
+<p align="center">
+  <a href="#installation">Install</a> ·
+  <a href="#quick-start-make-a-video">Quick start</a> ·
+  <a href="#the-pipeline-step-by-step">Pipeline</a> ·
+  <a href="#command-reference">Commands</a> ·
+  <a href="#hindi-quick-guide">हिंदी गाइड</a> ·
+  <a href="#faq">FAQ</a>
+</p>
+
+<!-- DEMO -->
+
+---
 
 Say **"make a riddle video"** to Claude Code. Claude:
 
@@ -36,6 +59,8 @@ No footage, stock art, AI images, AI video or downloaded music: every frame is d
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
 - [Timing](#timing)
+- [FAQ](#faq)
+- [Hindi quick guide](#hindi-quick-guide)
 - [License and credits](#license-and-credits)
 
 ---
@@ -353,6 +378,69 @@ Measured on a 6-core desktop CPU with no GPU, for a 55-second, 18-shot Short:
 | Sound, encode, check | ~3 min |
 | Tile review and fixes | 20–30 min |
 | **Total** | **about 3–4 hours, almost all Claude's work** |
+
+---
+
+## FAQ
+
+**Do I need an API key or a paid service?**
+No. You only need a Claude subscription that includes Claude Code. The voice, timing model, fonts, ffmpeg and browser are all free and run locally.
+
+**Do I need a GPU?**
+No. Frames are drawn by headless Chrome on the CPU. More cores means a faster render (`--workers N`).
+
+**Can I use my own riddle?**
+Yes. Tell Claude the riddle. It still writes it as `riddle/model.py` and runs `prove.py`, and it fixes the riddle if it has zero or several answers.
+
+**Can I use my own voice?**
+Yes. Record the script lines (leave a pause after "Pause now…"), then run `import_voice.py --audio take.m4a` instead of `narrate.py`.
+
+**Can I use Mario, Spider-Man, Harry Potter or film versions of characters?**
+No. Only public-domain book characters, drawn as their original books show them. This protects your channel from takedowns. See `riddle-studio/reference/casts.md`.
+
+**Is the output really mine to post?**
+Everything in the video is drawn and synthesized fresh: there is no stock footage, no downloaded music and no AI imagery. The code is MIT, the fonts are OFL and the Kokoro voice model is Apache-2.0. You are still responsible for checking the rules of the platforms you post to.
+
+**Can it make videos in Hindi or other languages?**
+The skill is built for English: the Kokoro voice, the `base.en` timing model and the script checks are English. Another language would mean changing the voice, the timing model and the checks.
+
+**Where do the tools go, and how do I uninstall?**
+Everything goes in `~/.cache/riddle-studio`, plus the skill link `~/.claude/skills/riddle-studio`. Delete both to uninstall.
+
+**Can I run it in Claude Code on the web (cloud)?**
+Yes. Allow the Hugging Face download hosts in the environment's network settings (see [Troubleshooting](#troubleshooting)) and use a setup script that runs `bash RiddleStudio/install.sh`, so each new session starts ready.
+
+---
+
+## Hindi quick guide
+
+**Riddle Studio kya hai?** Yeh ek free Claude Code skill hai. Aap bolo **"make a riddle video"**, aur Claude ek bilkul nayi riddle banata hai, code se *prove* karta hai ki uska sirf ek hi answer hai, aur phir 45–60 second ka animated vertical Short bana deta hai (YouTube Shorts, Reels, TikTok aur X ke liye).
+
+**Install kaise karein (ek baar):**
+
+```bash
+git clone https://github.com/VCbro/RiddleStudio.git
+```
+
+```bash
+cd RiddleStudio && ./install.sh
+```
+
+Windows par: `riddle-studio` folder ko `C:\Users\<aap>\.claude\skills\` mein copy karo, phir `python riddle-studio\scripts\setup.py` chalao.
+
+**Video kaise banayein:**
+
+1. Ek khaali folder banao aur usme Claude Code kholo.
+2. Bolo: **"make a riddle video"**. Cast (Wonderland ready hai) aur difficulty (easy / medium / hard) bata sakte ho, ya "you pick" bolo.
+3. Claude riddle, answer aur trap dikhayega: **"go"** bolo ya apne notes do.
+4. Claude 3 key frames dikhayega: **"go"** bolo.
+5. Ready files: `out/<naam>_9x16.mp4` (Shorts/Reels), `out/<naam>_x_7x8.mp4` (X ke liye), covers, `riddle/proof.md` aur `qa/report.md`.
+
+**Tips:**
+- Post karte waqt caption mein sirf sawaal likho ("timer 0 hone se pehle solve kar sakte ho?"). **Answer caption mein mat likho**, taaki comments mein guesses aayein.
+- Sirf public-domain characters use hote hain (Alice in Wonderland, Oz, Sherlock Holmes, Greek gods…). Mario, Marvel, Harry Potter jaise characters nahi.
+- GPU ki zarurat nahi hai. Normal 6-core computer par render ~10 minute leta hai.
+- Video abhi sirf English voice-over mein banta hai.
 
 ---
 

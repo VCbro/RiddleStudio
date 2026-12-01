@@ -1,0 +1,20 @@
+# Render outputs of any Short made inside this repo
+build/
+out/
+qa/
+shorts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Claude settings
+.claude/settings.local.json

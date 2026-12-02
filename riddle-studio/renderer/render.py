@@ -57,6 +57,12 @@ def build_page(P, plan, name="page.html"):
         fp = e.get(key)
         if fp and os.path.exists(fp):
             faces += "@font-face{font-family:'%s';src:url('%s');font-weight:%s}\n" % (fam, file_url(fp), wt)
+    kit_fonts = os.path.join(os.path.dirname(HERE), "fonts")   # Baloo 2 ships with the kit (Latin + Devanagari)
+    for fn, rng in (("Baloo2-latin.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"),
+                    ("Baloo2-devanagari.woff2", "U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF")):
+        fp = os.path.join(kit_fonts, fn)
+        if os.path.exists(fp):
+            faces += "@font-face{font-family:'Baloo 2';src:url('%s') format('woff2');font-weight:400 800;unicode-range:%s}\n" % (file_url(fp), rng)
     w, h = plan["size"]
     html = """<!doctype html><html><head><meta charset="utf-8"><style>%s
 html,body{margin:0;padding:0;background:#000;overflow:hidden;width:%dpx;height:%dpx}
@@ -68,7 +74,7 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;width:%dpx;height:%
 <script src="%s"></script>
 <script>
 window.READY = Promise.all([document.fonts.load("700 40px 'Amatic SC'"), document.fonts.load("400 40px 'Amatic SC'"),
-  document.fonts.load("400 40px 'IM Fell English SC'"), document.fonts.load("800 40px Nunito"), document.fonts.ready]);
+  document.fonts.load("400 40px 'IM Fell English SC'"), document.fonts.load("800 40px Nunito"), document.fonts.load("800 40px 'Baloo 2'"), document.fonts.ready]);
 window.setFrame = function (f) { return Paint.render(f); };
 </script></body></html>""" % (faces, w, h, w, h, json.dumps(plan), file_url(os.path.join(HERE, "paint.js")), file_url(scenes))
     out = os.path.join(P, "build", "page", name)

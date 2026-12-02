@@ -59,7 +59,8 @@ def loudness(path):
 
 
 master = os.path.join(P, "out", SLUG + "_9x16.mp4")
-for path, size, cap, target in ((master, (W, H), None, LUFS["master"]), (os.path.join(P, "out", SLUG + "_x_7x8.mp4"), X_SIZE, 10.0, LUFS["x"])):
+MSIZE = Image.open(frames[0]).size if frames else (W, H)   # the master's own size (1080x1920 or a 2K 1440x2560)
+for path, size, cap, target in ((master, tuple(MSIZE), None, LUFS["master"]), (os.path.join(P, "out", SLUG + "_x_7x8.mp4"), X_SIZE, 10.0, LUFS["x"])):
     name = os.path.basename(path)
     if not os.path.exists(path):
         row(name, "FAIL", "missing: run encode.py"); continue

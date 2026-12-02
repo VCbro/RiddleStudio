@@ -80,6 +80,8 @@ PY <skill>/scripts/encode.py
 - **The board must hold the whole riddle** on both sizes: every clue, the rule and the question readable on a phone. It's the frame people pause on.
 - **The 7:8 cut** is drawn again, not cropped. Where a shot needs its own framing, set `window.FIT78 = { S_board: { zoom: 0.66, lift: -64 } }` in scenes.js (a negative lift moves the picture down to make room for lettering at the top).
 - **Keep faces, marks and lettering above the caption line** (78 % down) on both sizes.
+- **2K master (sharper on YouTube):** render the master with `render.py frames --size 1440x2560 --out frames`; `encode.py` and `check.py` read the size from the frames (CRF 15, tuned for animation).
+- **The clock matches the video:** say the real length in line 1 ("You have forty-five seconds..."), set `"tail"` in script.json so narrate.py lands on that length, and count the clock down from it: `const TOTAL = window.PLAN.total; secsLeft = (gt) => TOTAL - Math.min(gt, ESCAPE)`.
 - **Frames are kept** while scenes.js, the plan and the renderer are unchanged; any change renders again. `encode.py --x-only` re-encodes just the X cut.
 
 **7. Check:**

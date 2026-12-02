@@ -26,9 +26,18 @@
   const HAND = "'Amatic SC', 'Segoe Print', 'Comic Sans MS', cursive";
   /* Lettering families. A world sets window.LETTERING = "fell" (storybook print) or keeps "hand" (hand-lettered);
      one call can pass { font: "fell" }. Fell has one weight, so weights are ignored for it. */
-  const FONTS = { hand: HAND, fell: "'IM Fell English SC', Georgia, 'Times New Roman', serif" };
+  /* "bold": Baloo 2 ExtraBold (Latin + Devanagari, SIL OFL), drawn a little smaller, with a 3D extruded edge. */
+  const FONTS = { hand: HAND, fell: "'IM Fell English SC', Georgia, 'Times New Roman', serif", bold: "'Baloo 2', Nunito, 'Arial Black', sans-serif" };
   const fam = (o) => FONTS[(o && o.font) || window.LETTERING || "hand"] || (o && o.font) || HAND;
-  const wt = (o, w) => (fam(o) === FONTS.fell ? 400 : (w || 700));
+  const wt = (o, w) => (fam(o) === FONTS.fell ? 400 : fam(o) === FONTS.bold ? Math.max(700, w === 400 ? 700 : (w || 800)) : (w || 700));
+  const fscale = (o) => (fam(o) === FONTS.fell ? 0.8 : fam(o) === FONTS.bold ? 0.8 : 1);   // bold reads big: draw it smaller
+  const digits = () => (window.LETTERING === "bold" ? "bold" : "hand");                     // clock digits: bold, or hand-lettered
+  /** a hex colour made darker (f < 1) or lighter (f > 1), for the 3D edge and the shine */
+  function shade(hex, f) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "")); if (!m) return f < 1 ? "#3a2a1e" : "#ffffff";
+    const n = parseInt(m[1], 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1)));
+    return "#" + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("");
+  }
 
   // ---------------------------------------------------------------- the palette: night blues, bone, one warm light
   const PAL = {
@@ -511,8 +520,28 @@
     ctx.rotate((o.rot || 0) + j * (R() - 0.5) * 0.008);
     const s = Math.min(1.12, k); ctx.scale(s, s);
     ctx.globalAlpha = clamp(k * 1.6) * (o.alpha === undefined ? 1 : o.alpha);
-    ctx.font = `${wt(o, o.weight)} ${size * (fam(o) === FONTS.fell ? 0.8 : 1)}px ${fam(o)}`; ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle";
+    ctx.font = `${wt(o, o.weight)} ${size * fscale(o)}px ${fam(o)}`; ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle";
     const y0 = -(lines.length - 1) * lh / 2, bright = BRIGHT();
+    if (fam(o) === FONTS.bold && o.flat !== true) {   // 3D lettering: a solid extruded edge, a cream outline, a shine
+      const col = o.color || (bright ? PAL.ink2 : PAL.bone), fs = size * fscale(o), depth = Math.max(2, fs * 0.075);
+      ctx.lineJoin = "round";
+      ctx.fillStyle = `rgba(20,12,6,${bright ? 0.22 : 0.45})`;   // soft drop shadow
+      lines.forEach((L, i) => ctx.fillText(L, depth * 0.9, y0 + i * lh + depth * 2.1));
+      if (bright && o.outline !== false) {   // outline around the whole extruded block
+        ctx.strokeStyle = o.outline || PAL.cream; ctx.lineWidth = Math.max(3, fs * 0.16);
+        for (let d = depth; d >= 0; d -= Math.max(1, depth / 3)) lines.forEach((L, i) => ctx.strokeText(L, d * 0.45, y0 + i * lh + d));
+      }
+      const edge = shade(col, bright ? 0.45 : 0.35);
+      ctx.fillStyle = edge;
+      for (let d = depth; d > 0; d -= 1) lines.forEach((L, i) => ctx.fillText(L, d * 0.45, y0 + i * lh + d));
+      lines.forEach((L, i) => {
+        const yy = y0 + i * lh, g = ctx.createLinearGradient(0, yy - fs * 0.42, 0, yy + fs * 0.42);
+        g.addColorStop(0, shade(col, bright ? 1.35 : 1.15)); g.addColorStop(0.5, col); g.addColorStop(1, shade(col, 0.82));
+        ctx.fillStyle = g; ctx.fillText(L, 0, yy);
+      });
+      ctx.restore();
+      return lines.length * lh;
+    }
     if (bright && o.outline !== false) {   // a cream outline keeps ink lettering readable on any light background
       ctx.lineJoin = "round"; ctx.strokeStyle = o.outline || PAL.cream; ctx.lineWidth = Math.max(2.5, size * (size < 60 ? 0.08 : 0.11));
       lines.forEach((L, i) => ctx.strokeText(L, 0, y0 + i * lh));
@@ -526,7 +555,7 @@
     return lines.length * lh;
   }
   function wrap(ctx, txt, size, maxW, weight, o) {
-    ctx.save(); ctx.font = `${wt(o, weight)} ${size * (fam(o) === FONTS.fell ? 0.8 : 1)}px ${fam(o)}`;
+    ctx.save(); ctx.font = `${wt(o, weight)} ${size * fscale(o)}px ${fam(o)}`;
     const out = [];
     for (const para of txt.split("\n")) {
       let line = "";
@@ -535,7 +564,7 @@
     }
     ctx.restore(); return out;
   }
-  function measure(ctx, txt, size, weight, o) { ctx.save(); ctx.font = `${wt(o, weight)} ${size * (fam(o) === FONTS.fell ? 0.8 : 1)}px ${fam(o)}`; const w = ctx.measureText(txt).width; ctx.restore(); return w; }
+  function measure(ctx, txt, size, weight, o) { ctx.save(); ctx.font = `${wt(o, weight)} ${size * fscale(o)}px ${fam(o)}`; const w = ctx.measureText(txt).width; ctx.restore(); return w; }
   /** A hand-drawn stroke through points, revealed 0..1 by k (a pen drawing it), with a wobble that boils. */
   function pen(ctx, pts, o = {}) {
     const k = o.k === undefined ? 1 : clamp(o.k);
@@ -584,7 +613,7 @@
     secs = Math.max(0, Math.ceil(secs));
     const txt = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
     ctx.save(); screen(ctx);
-    hand(ctx, txt, W - 46 * U, 92 * U, { size: 92 * U, align: "right", weight: BRIGHT() ? 700 : 400, color: o.color, alpha: o.alpha === undefined ? 0.95 : o.alpha, shadow: 0.6, font: o.font || "hand" });   // digits stay hand-lettered: old-style print figures read 1 as I
+    hand(ctx, txt, W - 46 * U, 92 * U, { size: 92 * U, align: "right", weight: BRIGHT() ? 700 : 400, color: o.color, alpha: o.alpha === undefined ? 0.95 : o.alpha, shadow: 0.6, font: o.font || digits() });   // digits stay hand-lettered: old-style print figures read 1 as I
     ctx.restore();
   }
   /** "ANSWER IN: 3" on dark, the beat where the viewer pauses. n = the digit, k = 0..1 how far into it (it pops) */
@@ -593,7 +622,7 @@
     ctx.fillStyle = o.bg || (BRIGHT() ? "#fbf3e2" : "#0a1119"); ctx.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H * (WIDE ? 0.44 : 0.46);
     hand(ctx, o.label || "ANSWER IN:", cx - 70 * U, cy, { size: 120 * U, align: "right", weight: 400 });
-    hand(ctx, String(n), cx - 30 * U, cy - 6 * U, { size: 260 * U, align: "left", k: 0.6 + 0.4 * backOut(clamp(k * 3)), font: "hand" });
+    hand(ctx, String(n), cx - 30 * U, cy - 6 * U, { size: 260 * U, align: "left", k: 0.6 + 0.4 * backOut(clamp(k * 3)), font: digits() });
     ctx.restore();
   }
   /** the title card: lines of hand lettering at the top, boiling */
@@ -683,7 +712,7 @@
   }
 
   window.Paint = {
-    W, H, WIDE, U, FPS, PAL, METAL, HAND, FONTS, FIT, BRIGHT,
+    W, H, WIDE, U, FPS, PAL, METAL, HAND, FONTS, FIT, BRIGHT, shade, digits,
     clamp, lerp, sm, ease, backOut, pop, prog, rng, noise, mix, rgba, mk, tex, time,
     drift, shake, fit, cam, screen, toScreen, toWorld, view,
     glow, darkness, vignette, shaft, rays, motes,

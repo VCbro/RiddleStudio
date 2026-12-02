@@ -334,7 +334,7 @@ RiddleStudio/
     │   └── README.md
     ├── scripts/                  setup, new_short, prove, check_script, narrate, import_voice,
     │                             plan, sound, encode, check, _common
-    ├── fonts/                    Amatic SC, IM Fell English SC, Nunito (SIL OFL)
+    ├── fonts/                    Baloo 2, Amatic SC, IM Fell English SC, Nunito (SIL OFL)
     └── examples/
         ├── wonderland/           "Can you solve the Wonderland riddle?" (56 s, 18 shots)
         ├── sinking_temple/       the same riddle in the temple world
@@ -357,6 +357,8 @@ Then run steps 1, 3, 4 and 6 above (`prove.py`, `narrate.py`, `plan.py`, the ren
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `window.LETTERING` (in `scenes.js`) | `"hand"` | On-screen lettering: `"bold"` = Baloo 2 ExtraBold with a 3D edge (recommended, also has Hindi letters), `"fell"` = old storybook print, `"hand"` = Amatic SC |
+| `render.py --size 1440x2560 --out frames` | 1080×1920 | Render the master in 2K for a sharper YouTube stream |
 | `RIDDLE_STUDIO_HOME` | `~/.cache/riddle-studio` | Where the venv, models, fonts and `env.json` live |
 | `HF_HUB_DISABLE_XET` | `1` in `install.sh` | Download the timing model over plain HTTPS (works behind strict proxies) |
 | `PYTHON` | `python3` | Python used by `install.sh` to run setup |
@@ -465,7 +467,7 @@ Windows par: `riddle-studio` folder ko `C:\Users\<aap>\.claude\skills\` mein cop
 ## License and credits
 
 - Code: **MIT** (see `LICENSE`).
-- Fonts: **SIL Open Font License 1.1** (`riddle-studio/fonts/OFL*.txt`).
+- Fonts: **SIL Open Font License 1.1** (`riddle-studio/fonts/OFL*.txt`): Amatic SC, IM Fell English SC, Nunito and Baloo 2.
 - *Alice's Adventures in Wonderland* (1865) and John Tenniel's illustrations are public domain.
 - Kokoro-82M (Apache-2.0) and faster-whisper (MIT) are downloaded by `setup.py`, not shipped here.
 - The format follows the well-known animated riddle lessons in structure only: every riddle, character drawing, sound and line here is new.

@@ -110,7 +110,9 @@ def main():
     wav = os.path.join(B, "audio.wav")
     if not os.path.exists(wav):
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sound.py"), "--project", P], check=True)
-    caps = build_captions()
+    from PIL import Image
+    mw, mh = Image.open(fr[0]).size                      # the master's own size (1080x1920, or 1440x2560 for a 2K master)
+    caps = build_captions(mw, mh) if (mw, mh) != (W, H) else build_captions()
     os.makedirs(OUT, exist_ok=True)
     slug, total, fps = PLAN["slug"], PLAN["total"], PLAN["fps"]
     lufs = PLAN.get("lufs", {"master": -12, "x": -14})
@@ -121,7 +123,8 @@ def main():
     master = os.path.join(OUT, slug + "_9x16.mp4")
     if "--x-only" not in sys.argv:                          # --x-only: re-encode just the X cut after a 7:8 fix
       subprocess.run([ff, "-y", "-hide_banner", "-loglevel", "error", *src, "-filter_complex", comp + "," + tv + "[v]", "-map", "[v]", "-map", "2:a",
-                    "-af", loudnorm(ff, wav, lufs["master"]), "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", *tag,
+                    "-af", loudnorm(ff, wav, lufs["master"]), "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-tune", "animation", "-profile:v", "high",
+                    "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p", *tag,
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", "%.3f" % total, "-movflags", "+faststart", master], check=True)
     frx = sorted(glob.glob(os.path.join(B, "frames_x", "f*.*")))
     if len(frx) >= PLAN["frames"]:                        # native 7:8 frames: fill the tile, captions drawn for it
@@ -154,7 +157,7 @@ def main():
     im = Image.open(fr[k]).convert("RGBA")
     c = next((c for c in TM["chunks"] if c["s"] <= PLAN["cover"] < c["e"] and c["text"] and c["line"] not in set(PLAN.get("hide_lines", []))), None)
     if c:
-        im = Image.alpha_composite(im, caption_image(c["text"]))
+        im = Image.alpha_composite(im, caption_image(c["text"], mw, mh))
     im = im.convert("RGB"); im.save(os.path.join(OUT, slug + "_cover_9x16.jpg"), quality=94)
     if len(frx) >= PLAN["frames"]:                        # the 7:8 cover from the native frame
         x = Image.open(frx[k]).convert("RGBA")
